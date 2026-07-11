@@ -4,6 +4,7 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 
 const authRoutes = require("./routes/auth");
+const questionRoutes = require("./routes/question");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(express.json());
 // ROUTES
 // =====================
 app.use("/api/auth", authRoutes);
+app.use("/api/questions", questionRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "ExamForge API is running" });

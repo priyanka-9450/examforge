@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
+const API_URL = "http://localhost:5000/api";
+
 // =====================
 // ICONS
 // =====================
@@ -73,12 +75,164 @@ const CheckIcon = () => (
   </svg>
 );
 
+// Dashboard Icons
+const DashboardIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+    <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+  </svg>
+);
+
+const MockTestIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+    <path d="M14 2v6h6M9 13h6M9 17h4" />
+  </svg>
+);
+
+const AnalyticsIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="6" y1="20" x2="6" y2="12" /><line x1="12" y1="20" x2="12" y2="6" />
+    <line x1="18" y1="20" x2="18" y2="14" />
+  </svg>
+);
+
+const AIIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8l2.8-2.8M17 7l2.8-2.8" />
+  </svg>
+);
+
+const SignOutIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+  </svg>
+);
+
 const categories = ["UPSC", "UPPCS", "SSC", "Banking", "Railway", "State Police", "WB Police"];
 
-const API_URL = "http://localhost:5000/api";
+const recommendedTests = [
+  { name: "UPSC GS Prelims Mini Mock", category: "UPSC", questions: 14, time: 30 },
+  { name: "Reasoning Sprint", category: "SSC", questions: 8, time: 15 },
+  { name: "Quantitative Aptitude Practice", category: "SSC", questions: 10, time: 20 },
+  { name: "SSC CGL Full Mock 1", category: "SSC", questions: 32, time: 60 },
+];
 
 // =====================
-// PAGE 1: LANDING
+// DASHBOARD PAGE
+// =====================
+function DashboardPage({ user, onSignOut }) {
+  const [activePage, setActivePage] = useState("dashboard");
+
+  const stats = [
+    { label: "Tests taken", value: "1", icon: "📋" },
+    { label: "Avg accuracy", value: "0%", icon: "🎯" },
+    { label: "Best percentile", value: "0", icon: "🏆" },
+    { label: "Day streak", value: "1", icon: "🔥" },
+  ];
+
+  return (
+    <div className="dashboard-layout">
+      {/* SIDEBAR */}
+      <aside className="sidebar">
+        <div className="sidebar-logo">
+          <div className="logo-icon"><GraduationIcon /></div>
+          <span className="logo-text">ExamForge</span>
+        </div>
+
+        <nav className="sidebar-nav">
+          <button
+            className={`sidebar-btn ${activePage === "dashboard" ? "sidebar-btn-active" : ""}`}
+            onClick={() => setActivePage("dashboard")}
+          >
+            <DashboardIcon /> Dashboard
+          </button>
+          <button
+            className={`sidebar-btn ${activePage === "tests" ? "sidebar-btn-active" : ""}`}
+            onClick={() => setActivePage("tests")}
+          >
+            <MockTestIcon /> Mock Tests
+          </button>
+          <button
+            className={`sidebar-btn ${activePage === "analytics" ? "sidebar-btn-active" : ""}`}
+            onClick={() => setActivePage("analytics")}
+          >
+            <AnalyticsIcon /> Analytics
+          </button>
+          <button
+            className={`sidebar-btn ${activePage === "ai" ? "sidebar-btn-active" : ""}`}
+            onClick={() => setActivePage("ai")}
+          >
+            <AIIcon /> AI Tutor
+          </button>
+        </nav>
+
+        <button className="sidebar-signout" onClick={onSignOut}>
+          <SignOutIcon /> Sign out
+        </button>
+      </aside>
+
+      {/* MAIN CONTENT */}
+      <main className="dashboard-main">
+        <div className="dashboard-header">
+          <h1 className="dashboard-greeting">
+            Hi, {user?.name || "Student"} 👋
+          </h1>
+          <p className="dashboard-subtext">Here's your prep at a glance.</p>
+        </div>
+
+        {/* STATS */}
+        <div className="stats-grid">
+          {stats.map((stat) => (
+            <div key={stat.label} className="stat-card">
+              <span className="stat-icon">{stat.icon}</span>
+              <span className="stat-value">{stat.value}</span>
+              <span className="stat-label">{stat.label}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* BOTTOM GRID */}
+        <div className="dashboard-bottom">
+          {/* RECOMMENDED TESTS */}
+          <div className="dashboard-card">
+            <div className="card-header">
+              <h2 className="card-title">Recommended tests</h2>
+              <button className="view-all-btn">View all →</button>
+            </div>
+            <div className="test-list">
+              {recommendedTests.map((test) => (
+                <button key={test.name} className="test-item">
+                  <div>
+                    <p className="test-name">{test.name}</p>
+                    <p className="test-meta">{test.category} · {test.questions} Q · {test.time} min</p>
+                  </div>
+                  <span className="test-arrow">→</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* RECENT RESULTS */}
+          <div className="dashboard-card">
+            <h2 className="card-title">Recent results</h2>
+            <div className="recent-result">
+              <div>
+                <p className="result-score">Score 0/28</p>
+                <p className="result-date">06 Jun</p>
+              </div>
+              <span className="result-acc">0% acc</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+// =====================
+// LANDING PAGE
 // =====================
 function LandingPage({ navigate }) {
   const [activePill, setActivePill] = useState(null);
@@ -96,96 +250,36 @@ function LandingPage({ navigate }) {
         </div>
       </nav>
 
-      {/* HERO */}
       <section className="hero">
-        <div className="badge">
-          <ShieldIcon />
-          <span>Built for serious government exam aspirants</span>
-        </div>
-
-        <h1 className="hero-headline">
-          Practice smarter.{" "}
-          <span className="headline-blue">Score<br />higher.</span>
-        </h1>
-
-        <p className="hero-subtext">
-          Mock tests, performance analytics and an AI tutor for UPSC, UPPCS,
-          SSC, Banking, Railway and Police exams — all in one place.
-        </p>
-
+        <div className="badge"><ShieldIcon /><span>Built for serious government exam aspirants</span></div>
+        <h1 className="hero-headline">Practice smarter. <span className="headline-blue">Score<br />higher.</span></h1>
+        <p className="hero-subtext">Mock tests, performance analytics and an AI tutor for UPSC, UPPCS, SSC, Banking, Railway and Police exams — all in one place.</p>
         <div className="cta-row">
-          <button className="btn-start" onClick={() => navigate("signup")}>
-            Start free <ArrowRightIcon />
-          </button>
-          <button className="btn-explore" onClick={() => navigate("signup")}>
-            Explore mock tests
-          </button>
+          <button className="btn-start" onClick={() => navigate("signup")}>Start free <ArrowRightIcon /></button>
+          <button className="btn-explore" onClick={() => navigate("signup")}>Explore mock tests</button>
         </div>
-
         <div className="categories">
           {categories.map((cat) => (
-            <span
-              key={cat}
-              className={`pill ${activePill === cat ? "pill-active" : ""}`}
-              onMouseEnter={() => setActivePill(cat)}
-              onMouseLeave={() => setActivePill(null)}
-            >
-              {cat}
-            </span>
+            <span key={cat} className={`pill ${activePill === cat ? "pill-active" : ""}`}
+              onMouseEnter={() => setActivePill(cat)} onMouseLeave={() => setActivePill(null)}>{cat}</span>
           ))}
         </div>
       </section>
 
-      {/* FEATURES GRID — page 1 of PDF */}
       <section className="features-section">
         <div className="features-grid">
-          <div className="feature-card">
-            <div className="feature-icon-wrap"><ClipboardIcon /></div>
-            <h3 className="feature-title">Realistic Mock Tests</h3>
-            <p className="feature-desc">
-              Full mocks, sectional &amp; topic tests with exam-grade timing and negative marking.
-            </p>
-          </div>
-
-          <div className="feature-card">
-            <div className="feature-icon-wrap"><ChartIcon /></div>
-            <h3 className="feature-title">Deep Analytics</h3>
-            <p className="feature-desc">
-              Track accuracy, percentile, strengths and weak topics over time.
-            </p>
-          </div>
-
-          <div className="feature-card">
-            <div className="feature-icon-wrap"><AITutorIcon /></div>
-            <h3 className="feature-title">AI Tutor</h3>
-            <p className="feature-desc">
-              Get instant, exam-focused explanations and study help, 24/7.
-            </p>
-          </div>
-
-          <div className="feature-card">
-            <div className="feature-icon-wrap"><RankIcon /></div>
-            <h3 className="feature-title">Percentile &amp; Ranks</h3>
-            <p className="feature-desc">
-              See where you stand against other aspirants on every test.
-            </p>
-          </div>
+          <div className="feature-card"><div className="feature-icon-wrap"><ClipboardIcon /></div><h3 className="feature-title">Realistic Mock Tests</h3><p className="feature-desc">Full mocks, sectional &amp; topic tests with exam-grade timing and negative marking.</p></div>
+          <div className="feature-card"><div className="feature-icon-wrap"><ChartIcon /></div><h3 className="feature-title">Deep Analytics</h3><p className="feature-desc">Track accuracy, percentile, strengths and weak topics over time.</p></div>
+          <div className="feature-card"><div className="feature-icon-wrap"><AITutorIcon /></div><h3 className="feature-title">AI Tutor</h3><p className="feature-desc">Get instant, exam-focused explanations and study help, 24/7.</p></div>
+          <div className="feature-card"><div className="feature-icon-wrap"><RankIcon /></div><h3 className="feature-title">Percentile &amp; Ranks</h3><p className="feature-desc">See where you stand against other aspirants on every test.</p></div>
         </div>
       </section>
 
-      {/* CTA SECTION — "Everything you need to clear the cut-off" */}
       <section className="cutoff-section">
         <div className="cutoff-container">
           <h2 className="cutoff-title">Everything you need to clear the cut-off</h2>
-          <p className="cutoff-desc">
-            Stop guessing where you stand. ExamForge gives you exam-accurate practice and
-            the insights to fix your weak areas fast.
-          </p>
-
-          <button className="btn-start cutoff-cta" onClick={() => navigate("signup")}>
-            Create free account <ArrowRightIcon />
-          </button>
-
+          <p className="cutoff-desc">Stop guessing where you stand. ExamForge gives you exam-accurate practice and the insights to fix your weak areas fast.</p>
+          <button className="btn-start cutoff-cta" onClick={() => navigate("signup")}>Create free account <ArrowRightIcon /></button>
           <ul className="cutoff-list">
             <li><CheckIcon /> Exam-grade timing &amp; negative marking</li>
             <li><CheckIcon /> Subject and topic-wise breakdowns</li>
@@ -195,16 +289,13 @@ function LandingPage({ navigate }) {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="footer">
-        <p>ExamForge &copy; 2026 ExamForge. Built for aspirants.</p>
-      </footer>
+      <footer className="footer"><p>ExamForge &copy; 2026 ExamForge. Built for aspirants.</p></footer>
     </div>
   );
 }
 
 // =====================
-// PAGE 2: SIGN IN
+// SIGN IN PAGE
 // =====================
 function SignInPage({ navigate, setUser }) {
   const [email, setEmail] = useState("");
@@ -215,88 +306,49 @@ function SignInPage({ navigate, setUser }) {
 
   const handleSignIn = async () => {
     setError("");
-    if (!email || !password) {
-      setError("Please fill in all fields");
-      return;
-    }
+    if (!email || !password) { setError("Please fill in all fields"); return; }
     setLoading(true);
     try {
       const res = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Login failed");
-
       localStorage.setItem("token", data.token);
       setUser(data.user);
-      navigate("landing");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    } catch (err) { setError(err.message); }
+    finally { setLoading(false); }
   };
 
   return (
     <div className="auth-page">
       <div className="auth-container">
-        <div className="auth-logo">
-          <div className="logo-icon-blue"><GraduationIcon /></div>
-          <span className="logo-text">ExamForge</span>
-        </div>
-
+        <div className="auth-logo"><div className="logo-icon-blue"><GraduationIcon /></div><span className="logo-text">ExamForge</span></div>
         <h1 className="auth-title">Welcome back</h1>
         <p className="auth-subtitle">Sign in to continue your prep.</p>
-
         {error && <div className="auth-error">{error}</div>}
-
         <div className="form-group">
           <label className="form-label">Email</label>
-          <input
-            className="form-input"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <input className="form-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
-
         <div className="form-group">
-          <div className="label-row">
-            <label className="form-label">Password</label>
-            <button className="forgot-btn">Forgot?</button>
-          </div>
+          <div className="label-row"><label className="form-label">Password</label><button className="forgot-btn">Forgot?</button></div>
           <div className="input-wrapper">
-            <input
-              className="form-input"
-              type={showPass ? "text" : "password"}
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button className="eye-btn" onClick={() => setShowPass(!showPass)}>
-              <EyeIcon show={showPass} />
-            </button>
+            <input className="form-input" type={showPass ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button className="eye-btn" onClick={() => setShowPass(!showPass)}><EyeIcon show={showPass} /></button>
           </div>
         </div>
-
-        <button className="btn-auth" onClick={handleSignIn} disabled={loading}>
-          {loading ? "Signing in..." : "Sign in"}
-        </button>
-
-        <p className="auth-switch">
-          New to ExamForge?{" "}
-          <button className="link-btn" onClick={() => navigate("signup")}>Sign up</button>
-        </p>
+        <button className="btn-auth" onClick={handleSignIn} disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
+        <p className="auth-switch">New to ExamForge? <button className="link-btn" onClick={() => navigate("signup")}>Sign up</button></p>
+        <button className="back-btn" onClick={() => navigate("landing")}>← Back to home</button>
       </div>
     </div>
   );
 }
 
 // =====================
-// PAGE 3: SIGN UP
+// SIGN UP PAGE
 // =====================
 function SignUpPage({ navigate, setUser }) {
   const [name, setName] = useState("");
@@ -308,97 +360,41 @@ function SignUpPage({ navigate, setUser }) {
 
   const handleSignUp = async () => {
     setError("");
-    if (!name || !email || !password) {
-      setError("Please fill in all fields");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
-      return;
-    }
+    if (!name || !email || !password) { setError("Please fill in all fields"); return; }
+    if (password.length < 6) { setError("Password must be at least 6 characters"); return; }
     setLoading(true);
     try {
       const res = await fetch(`${API_URL}/auth/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Signup failed");
-
       localStorage.setItem("token", data.token);
       setUser(data.user);
-      navigate("landing");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    } catch (err) { setError(err.message); }
+    finally { setLoading(false); }
   };
 
   return (
     <div className="auth-page">
       <div className="auth-container">
-        <div className="auth-logo">
-          <div className="logo-icon-blue"><GraduationIcon /></div>
-          <span className="logo-text">ExamForge</span>
-        </div>
-
+        <div className="auth-logo"><div className="logo-icon-blue"><GraduationIcon /></div><span className="logo-text">ExamForge</span></div>
         <h1 className="auth-title">Create account</h1>
         <p className="auth-subtitle">Start your free prep journey today.</p>
-
         {error && <div className="auth-error">{error}</div>}
-
-        <div className="form-group">
-          <label className="form-label">Full Name</label>
-          <input
-            className="form-input"
-            type="text"
-            placeholder="Your full name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-
-        <div className="form-group">
-          <label className="form-label">Email</label>
-          <input
-            className="form-input"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
-
+        <div className="form-group"><label className="form-label">Full Name</label><input className="form-input" type="text" placeholder="Your full name" value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="form-group"><label className="form-label">Email</label><input className="form-input" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div className="form-group">
           <label className="form-label">Password</label>
           <div className="input-wrapper">
-            <input
-              className="form-input"
-              type={showPass ? "text" : "password"}
-              placeholder="Create a password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button className="eye-btn" onClick={() => setShowPass(!showPass)}>
-              <EyeIcon show={showPass} />
-            </button>
+            <input className="form-input" type={showPass ? "text" : "password"} placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <button className="eye-btn" onClick={() => setShowPass(!showPass)}><EyeIcon show={showPass} /></button>
           </div>
         </div>
-
-        <button className="btn-auth" onClick={handleSignUp} disabled={loading}>
-          {loading ? "Creating account..." : "Get started free"}
-        </button>
-
-        <p className="auth-switch">
-          Already have an account?{" "}
-          <button className="link-btn" onClick={() => navigate("signin")}>Sign in</button>
-        </p>
-
-        <button className="back-btn" onClick={() => navigate("landing")}>
-          ← Back to home
-        </button>
+        <button className="btn-auth" onClick={handleSignUp} disabled={loading}>{loading ? "Creating account..." : "Get started free"}</button>
+        <p className="auth-switch">Already have an account? <button className="link-btn" onClick={() => navigate("signin")}>Sign in</button></p>
+        <button className="back-btn" onClick={() => navigate("landing")}>← Back to home</button>
       </div>
     </div>
   );
@@ -408,25 +404,34 @@ function SignUpPage({ navigate, setUser }) {
 // APP ROOT
 // =====================
 export default function App() {
-  const [page, setPage] = useState("landing");
   const [user, setUser] = useState(null);
+  const [page, setPage] = useState("landing");
 
   const navigate = (p) => setPage(p);
 
-  // restore session on load
+  const handleSetUser = (u) => {
+    setUser(u);
+    setPage("dashboard");
+  };
+
+  const handleSignOut = () => {
+    localStorage.removeItem("token");
+    setUser(null);
+    setPage("landing");
+  };
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      fetch(`${API_URL}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      fetch(`${API_URL}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
         .then((res) => (res.ok ? res.json() : null))
-        .then((data) => data && setUser(data.user))
+        .then((data) => { if (data) { setUser(data.user); setPage("dashboard"); } })
         .catch(() => {});
     }
   }, []);
 
-  if (page === "signin") return <SignInPage navigate={navigate} setUser={setUser} />;
-  if (page === "signup") return <SignUpPage navigate={navigate} setUser={setUser} />;
+  if (user && page === "dashboard") return <DashboardPage user={user} onSignOut={handleSignOut} />;
+  if (page === "signin") return <SignInPage navigate={navigate} setUser={handleSetUser} />;
+  if (page === "signup") return <SignUpPage navigate={navigate} setUser={handleSetUser} />;
   return <LandingPage navigate={navigate} />;
 }
