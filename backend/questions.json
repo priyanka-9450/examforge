@@ -1,0 +1,20 @@
+[
+  {
+    "question": "Capital of India?",
+    "options": ["Delhi", "Lucknow", "Mumbai", "Kolkata"],
+    "answer": 0,
+    "category": "GK"
+  },
+  {
+    "question": "2 + 2 = ?",
+    "options": ["2", "3", "4", "5"],
+    "answer": 2,
+    "category": "Math"
+  },
+  {
+    "question": "Who is PM of India?",
+    "options": ["Narendra Modi", "Rahul Gandhi", "Amit Shah", "Yogi"],
+    "answer": 0,
+    "category": "GK"
+  }
+]
