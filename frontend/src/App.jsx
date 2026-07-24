@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
 import "./App.css";
+import Dashboard from "./pages/Dashboard";
+import MockTest from "./pages/MockTest";
+import Analytics from "./pages/Analytics";
+import AITutor from "./pages/AITutor";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -119,117 +123,13 @@ const recommendedTests = [
   { name: "SSC CGL Full Mock 1", category: "SSC", questions: 32, time: 60 },
 ];
 
-// =====================
-// DASHBOARD PAGE
-// =====================
-function DashboardPage({ user, onSignOut }) {
-  const [activePage, setActivePage] = useState("dashboard");
 
-  const stats = [
-    { label: "Tests taken", value: "1", icon: "📋" },
-    { label: "Avg accuracy", value: "0%", icon: "🎯" },
-    { label: "Best percentile", value: "0", icon: "🏆" },
-    { label: "Day streak", value: "1", icon: "🔥" },
-  ];
+       
+         
 
-  return (
-    <div className="dashboard-layout">
-      {/* SIDEBAR */}
-      <aside className="sidebar">
-        <div className="sidebar-logo">
-          <div className="logo-icon"><GraduationIcon /></div>
-          <span className="logo-text">ExamForge</span>
-        </div>
+              
+             
 
-        <nav className="sidebar-nav">
-          <button
-            className={`sidebar-btn ${activePage === "dashboard" ? "sidebar-btn-active" : ""}`}
-            onClick={() => setActivePage("dashboard")}
-          >
-            <DashboardIcon /> Dashboard
-          </button>
-          <button
-            className={`sidebar-btn ${activePage === "tests" ? "sidebar-btn-active" : ""}`}
-            onClick={() => setActivePage("tests")}
-          >
-            <MockTestIcon /> Mock Tests
-          </button>
-          <button
-            className={`sidebar-btn ${activePage === "analytics" ? "sidebar-btn-active" : ""}`}
-            onClick={() => setActivePage("analytics")}
-          >
-            <AnalyticsIcon /> Analytics
-          </button>
-          <button
-            className={`sidebar-btn ${activePage === "ai" ? "sidebar-btn-active" : ""}`}
-            onClick={() => setActivePage("ai")}
-          >
-            <AIIcon /> AI Tutor
-          </button>
-        </nav>
-
-        <button className="sidebar-signout" onClick={onSignOut}>
-          <SignOutIcon /> Sign out
-        </button>
-      </aside>
-
-      {/* MAIN CONTENT */}
-      <main className="dashboard-main">
-        <div className="dashboard-header">
-          <h1 className="dashboard-greeting">
-            Hi, {user?.name || "Student"} 👋
-          </h1>
-          <p className="dashboard-subtext">Here's your prep at a glance.</p>
-        </div>
-
-        {/* STATS */}
-        <div className="stats-grid">
-          {stats.map((stat) => (
-            <div key={stat.label} className="stat-card">
-              <span className="stat-icon">{stat.icon}</span>
-              <span className="stat-value">{stat.value}</span>
-              <span className="stat-label">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* BOTTOM GRID */}
-        <div className="dashboard-bottom">
-          {/* RECOMMENDED TESTS */}
-          <div className="dashboard-card">
-            <div className="card-header">
-              <h2 className="card-title">Recommended tests</h2>
-              <button className="view-all-btn">View all →</button>
-            </div>
-            <div className="test-list">
-              {recommendedTests.map((test) => (
-                <button key={test.name} className="test-item">
-                  <div>
-                    <p className="test-name">{test.name}</p>
-                    <p className="test-meta">{test.category} · {test.questions} Q · {test.time} min</p>
-                  </div>
-                  <span className="test-arrow">→</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* RECENT RESULTS */}
-          <div className="dashboard-card">
-            <h2 className="card-title">Recent results</h2>
-            <div className="recent-result">
-              <div>
-                <p className="result-score">Score 0/28</p>
-                <p className="result-date">06 Jun</p>
-              </div>
-              <span className="result-acc">0% acc</span>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
-  );
-}
 
 // =====================
 // LANDING PAGE
@@ -430,7 +330,8 @@ export default function App() {
     }
   }, []);
 
-  if (user && page === "dashboard") return <DashboardPage user={user} onSignOut={handleSignOut} />;
+  if (user && page === "dashboard")
+  return <Dashboard user={user} onSignOut={handleSignOut} />;
   if (page === "signin") return <SignInPage navigate={navigate} setUser={handleSetUser} />;
   if (page === "signup") return <SignUpPage navigate={navigate} setUser={handleSetUser} />;
   return <LandingPage navigate={navigate} />;
