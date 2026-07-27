@@ -6,7 +6,7 @@ export default function AITutor() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const API_URL = import.meta.env.VITE_API_URL;
   const suggestions = [
     "What is DBMS?",
     "Explain JWT Authentication",
@@ -20,7 +20,7 @@ export default function AITutor() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/api/ai/chat", {
+     const res = await fetch(`${API_URL}/ai/chat`,  {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

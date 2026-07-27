@@ -5,7 +5,7 @@ import MockTest from "./pages/MockTest";
 import Analytics from "./pages/Analytics";
 import AITutor from "./pages/AITutor";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = import.meta.env.VITE_API_URL;
 
 // =====================
 // ICONS
