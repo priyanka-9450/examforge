@@ -3,6 +3,8 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const authRoutes = require("./routes/auth");
 const questionRoutes = require("./routes/question");
@@ -29,7 +31,7 @@ app.get("/api/health", (req, res) => {
 // DATABASE + SERVER START
 // =====================
 const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/examforge";
+const MONGO_URI = process.env.NEW_MONGO_URI;
 
 mongoose
   .connect(MONGO_URI)
