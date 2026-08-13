@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import{ useState  , useEffect } from "react";
 import "./App.css";
 import Dashboard from "./pages/Dashboard";
 import MockTest from "./pages/MockTest";
 import Analytics from "./pages/Analytics";
 import AITutor from "./pages/AITutor";
-
+import Quiz from "./pages/Quiz";
 const API_URL = import.meta.env.VITE_API_URL;
 
 // =====================
@@ -136,7 +136,7 @@ const recommendedTests = [
 // =====================
 function LandingPage({ navigate }) {
   const [activePill, setActivePill] = useState(null);
-
+  console.log("Active Pill:", activePill); // Debugging line
   return (
     <div className="page">
       <nav className="navbar">
@@ -330,9 +330,65 @@ export default function App() {
     }
   }, []);
 
-  if (user && page === "dashboard")
-  return <Dashboard user={user} onSignOut={handleSignOut} />;
-  if (page === "signin") return <SignInPage navigate={navigate} setUser={handleSetUser} />;
-  if (page === "signup") return <SignUpPage navigate={navigate} setUser={handleSetUser} />;
-  return <LandingPage navigate={navigate} />;
+  if (user && page === "dashboard") {
+  return (
+    <Dashboard
+      user={user}
+      onSignOut={handleSignOut}
+      navigate={navigate}
+    />
+  );
+}
+
+if (user && page === "mocktest") {
+  return (
+    <MockTest
+      user={user}
+      navigate={navigate}
+    />
+  );
+}
+if (user && page === "quiz") {
+  return (
+    <Quiz
+      user={user}
+      navigate={navigate}
+    />
+  );
+}
+
+if (user && page === "analytics") {
+  return (
+    <Analytics
+      user={user}
+      navigate={navigate}
+    />
+  );
+}
+
+if (user && page === "aitutor") {
+  return (
+    <AITutor
+      user={user}
+      navigate={navigate}
+    />
+  );
+}
+
+if (page === "signin")
+  return (
+    <SignInPage
+      navigate={navigate}
+      setUser={handleSetUser}
+    />
+  );
+
+if (page === "signup")
+  return (
+    <SignUpPage
+      navigate={navigate}
+      setUser={handleSetUser}
+    />
+  );
+  return <LandingPage navigate={navigate} />
 }

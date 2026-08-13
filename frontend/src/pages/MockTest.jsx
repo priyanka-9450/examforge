@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import "./MockTest.css";
 
-export default function MockTest() {
+export default function 
+MockTest({ user, navigate }) {
   const [category, setCategory] = useState("All exams");
 
   const tests = [
@@ -99,7 +100,7 @@ export default function MockTest() {
       </div>
       <button
   className="start-btn"
-  onClick={() => alert(`Starting ${test.title}`)}
+  onClick={() => navigate("quiz")}
 >
   Start Test
 </button>

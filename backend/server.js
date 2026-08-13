@@ -8,7 +8,7 @@ const mongoose = require("mongoose");
 
 const authRoutes = require("./routes/auth");
 const questionRoutes = require("./routes/question");
-
+const quizAttemptRoutes = require("./routes/quizAttemptRoutes");
 const app = express();
 
 // =====================
@@ -22,7 +22,14 @@ app.use("/api/ai", aiRoutes);
 // =====================
 app.use("/api/auth", authRoutes);
 app.use("/api/questions", questionRoutes);
-
+app.use("/api/quizAttempts", quizAttemptRoutes);
+console.log("Quiz Attempts route loaded");
+app.get("/api/health", (req, res) => {
+res.json({
+status: "ok",
+message: "ExamForge API is running"
+});
+});
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "ExamForge API is running" });
 });
