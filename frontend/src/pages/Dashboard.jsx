@@ -1,77 +1,81 @@
-import { useState, useEffect } from "react";
-import MockTest from "./MockTest";
-import Analytics from "./Analytics";
-import AITutor from "./AITutor";
-import Quiz from "./Quiz";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import React, { useEffect, useState } from "react";
+import "./Dashboard.css";
 
-export default function Dashboard({ user, onSignOut }) {
-  const [page, setPage] = useState("dashboard");
+const API_URL = import.meta.env.VITE_API_URL;
 
-  // Quiz attempts
+export default function Dashboard({ user, navigate }) {
   const [attempts, setAttempts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Leaderboard
-  const [leaderboard, setLeaderboard] = useState([]);
+  const tests = [
+    {
+      title: "UPSC GS Prelims Mini Mock",
+      exam: "SSC",
+      questions: 14,
+      duration: "30 min",
+    },
+    {
+      title: "Reasoning Sprint",
+      exam: "SSC",
+      questions: 8,
+      duration: "15 min",
+    },
+    {
+      title: "Quantitative Aptitude Practice",
+      exam: "SSC",
+      questions: 10,
+      duration: "20 min",
+    },
+    {
+      title: "SSC CGL Full Mock 1",
+      exam: "SSC",
+      questions: 32,
+      duration: "60 min",
+    },
+  ];
 
-  // =========================
-  // GET QUIZ ATTEMPTS
-  // =========================
   useEffect(() => {
-    fetch("http://localhost:5000/api/quizAttempts")
-      .then((res) => res.json())
-      .then((data) => {
-        console.log("Quiz attempts:", data);
+    const fetchAttempts = async () => {
+      try {
+        const token = localStorage.getItem("token");
 
-        if (Array.isArray(data)) {
-          setAttempts(data);
-        } else {
-          setAttempts([]);
+        const response = await fetch(`${API_URL}/quizAttempts`, {
+          headers: {
+            ...(token && {
+              Authorization: `Bearer ${token}`,
+            }),
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch attempts");
         }
-      })
-      .catch((error) => {
-        console.error("Quiz attempts fetch error:", error);
+
+        const data = await response.json();
+
+        const attemptsData =
+          Array.isArray(data)
+            ? data
+            : data.attempts || data.quizAttempts || [];
+
+        setAttempts(attemptsData);
+      } catch (error) {
+        console.error("Dashboard attempts error:", error);
         setAttempts([]);
-      });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAttempts();
   }, []);
 
-  // =========================
-  // GET LEADERBOARD
-  // =========================
-  useEffect(() => {
-    fetch("http://localhost:5000/api/quizAttempts/leaderboard")
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Leaderboard API not available");
-        }
+  // -----------------------------
+  // Calculate statistics
+  // -----------------------------
 
-        return res.json();
-      })
-      .then((data) => {
-        console.log("Leaderboard:", data);
-
-        if (Array.isArray(data)) {
-          setLeaderboard(data);
-        } else {
-          setLeaderboard([]);
-        }
-      })
-      .catch((error) => {
-        console.error("Leaderboard fetch error:", error);
-
-        // API na mile to blank page nahi hoga
-        setLeaderboard([]);
-      });
-  }, []);
-
-  // =========================
-  // TESTS TAKEN
-  // =========================
   const testsTaken = attempts.length;
 
-  // =========================
-  // AVERAGE SCORE
-  // =========================
   const averageScore =
     testsTaken > 0
       ? Math.round(
@@ -83,52 +87,46 @@ export default function Dashboard({ user, onSignOut }) {
         )
       : 0;
 
-  // =========================
-  // CURRENT USER ID
-  // =========================
-  const myUserId = String(
-    user?._id || user?.id || ""
-  );
-
-  // =========================
-  // LEADERBOARD RANK
-  // =========================
-  const myRank =
-    leaderboard.length > 0
-      ? leaderboard.findIndex(
-          (item) =>
-            String(item._id || item.userId) === myUserId
-        ) + 1
+  const bestScore =
+    testsTaken > 0
+      ? Math.max(
+          ...attempts.map((attempt) =>
+            Number(attempt.percentage || 0)
+          )
+        )
       : 0;
 
-  // =========================
-  // DAY STREAK
-  // =========================
-  const calculateStreak = () => {
-    if (attempts.length === 0) {
-      return 0;
-    }
+  const dayStreak = calculateStreak(attempts);
 
-    const dates = [
-      ...new Set(
-        attempts
-          .filter((attempt) => attempt.attemptedAt)
-          .map((attempt) =>
-            new Date(attempt.attemptedAt).toDateString()
-          )
-      ),
-    ];
+  const recentResults = attempts.slice(0, 4);
 
-    const today = new Date();
+  function calculateStreak(data) {
+    if (!data.length) return 0;
 
-    let streak = 0;
+    const dates = data
+      .map((item) => {
+        const date = item.attemptedAt || item.createdAt;
 
-    for (let i = 0; ; i++) {
-      const date = new Date(today);
+        if (!date) return null;
 
-      date.setDate(today.getDate() - i);
+        return new Date(date).toISOString().split("T")[0];
+      })
+      .filter(Boolean);
 
-      if (dates.includes(date.toDateString())) {
+    const uniqueDates = [...new Set(dates)].sort().reverse();
+
+    if (uniqueDates.length === 0) return 0;
+
+    let streak = 1;
+
+    for (let i = 0; i < uniqueDates.length - 1; i++) {
+      const current = new Date(uniqueDates[i]);
+      const previous = new Date(uniqueDates[i + 1]);
+
+      const difference =
+        (current - previous) / (1000 * 60 * 60 * 24);
+
+      if (difference === 1) {
         streak++;
       } else {
         break;
@@ -136,229 +134,302 @@ export default function Dashboard({ user, onSignOut }) {
     }
 
     return streak;
+  }
+
+  const formatDate = (date) => {
+    if (!date) return "";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+    });
   };
 
-  const dayStreak = calculateStreak();
-
-  // =========================
-  // RENDER
-  // =========================
   return (
     <div className="dashboard-layout">
 
-      {/* =========================
-          SIDEBAR
-      ========================= */}
-      <div className="sidebar">
+      {/* ================= SIDEBAR ================= */}
+
+      <aside className="dashboard-sidebar">
 
         <div className="sidebar-logo">
+          <div className="logo-icon">📚</div>
           <h2>ExamForge</h2>
         </div>
 
-        <div className="sidebar-nav">
+        <nav className="sidebar-menu">
 
-          {/* Dashboard */}
           <button
-            className={
-              page === "dashboard"
-                ? "sidebar-btn sidebar-btn-active"
-                : "sidebar-btn"
-            }
-            onClick={() => setPage("dashboard")}
+            className="sidebar-item active"
+            onClick={() => navigate("dashboard")}
           >
+            <span>▦</span>
             Dashboard
           </button>
 
-          {/* Mock Test */}
           <button
-            className={
-              page === "mocktest"
-                ? "sidebar-btn sidebar-btn-active"
-                : "sidebar-btn"
-            }
-            onClick={() => setPage("mocktest")}
+            className="sidebar-item"
+            onClick={() => navigate("mocktest")}
           >
+            <span>▤</span>
             Mock Test
           </button>
 
-          {/* Analytics */}
           <button
-            className={
-              page === "analytics"
-                ? "sidebar-btn sidebar-btn-active"
-                : "sidebar-btn"
-            }
-            onClick={() => setPage("analytics")}
+            className="sidebar-item"
+            onClick={() => navigate("analytics")}
           >
+            <span>▥</span>
             Analytics
           </button>
 
-          {/* AI Tutor */}
           <button
-            className={
-              page === "aitutor"
-                ? "sidebar-btn sidebar-btn-active"
-                : "sidebar-btn"
-            }
-            onClick={() => setPage("aitutor")}
+            className="sidebar-item"
+            onClick={() => navigate("aitutor")}
           >
+            <span>✦</span>
             AI Tutor
           </button>
 
-        </div>
+        </nav>
 
-        {/* Sign Out */}
         <button
           className="sidebar-signout"
-          onClick={onSignOut}
+          onClick={() => {
+            localStorage.removeItem("token");
+            navigate("login");
+          }}
         >
-          Sign Out
+          ↪ Sign Out
         </button>
 
-      </div>
+      </aside>
 
-      {/* =========================
-          MAIN CONTENT
-      ========================= */}
-      <div className="dashboard-main">
+      {/* ================= MAIN ================= */}
 
-        {/* =========================
-            DASHBOARD PAGE
-        ========================= */}
-        {page === "dashboard" && (
-          <>
-            <h1 className="dashboard-greeting">
-              Welcome {user?.name || "Student"} 👋
-            </h1>
+      <main className="dashboard-main">
 
-            <p className="dashboard-subtext">
-              Ready for today's practice?
-            </p>
+        {/* Header */}
 
-            {/* =========================
-                STATS
-            ========================= */}
-            <div className="stats-grid">
+        <div className="dashboard-header">
 
-              {/* Tests Taken */}
-              <div className="stat-card">
-                <h2>{testsTaken}</h2>
-                <p>Tests Taken</p>
-              </div>
+          <h1>
+            Welcome {user?.name || user?.username || "Student"} 👋
+          </h1>
 
-              {/* Average Score */}
-              <div className="stat-card">
-                <h2>{averageScore}%</h2>
-                <p>Average Score</p>
-              </div>
+          <p>
+            Ready for today's practice?
+          </p>
 
-              {/* Leaderboard Rank */}
-              <div className="stat-card">
-                <h2>
-                  {myRank > 0
-                    ? `#${myRank}`
-                    : "N/A"}
-                </h2>
+        </div>
 
-                <p>Leaderboard Rank</p>
-              </div>
+        {/* ================= STATS ================= */}
 
-              {/* Day Streak */}
-              <div className="stat-card">
-                <h2>{dayStreak}</h2>
-                <p>Day Streak</p>
-              </div>
+        <div className="dashboard-stats">
 
+          <div className="dashboard-stat-card">
+
+            <div className="stat-icon">
+              📋
             </div>
 
-            {/* =========================
-                RECOMMENDED TESTS
-            ========================= */}
-            <div className="dashboard-card">
+            <div>
+              <h2>
+                {loading ? "..." : testsTaken}
+              </h2>
+
+              <p>Tests Taken</p>
+            </div>
+
+          </div>
+
+          <div className="dashboard-stat-card">
+
+            <div className="stat-icon">
+              🎯
+            </div>
+
+            <div>
+              <h2>
+                {loading ? "..." : `${averageScore}%`}
+              </h2>
+
+              <p>Average Score</p>
+            </div>
+
+          </div>
+
+          <div className="dashboard-stat-card">
+
+            <div className="stat-icon">
+              🏆
+            </div>
+
+            <div>
+              <h2>
+                {loading ? "..." : `#${bestScore}`}
+              </h2>
+
+              <p>Best Score</p>
+            </div>
+
+          </div>
+
+          <div className="dashboard-stat-card">
+
+            <div className="stat-icon">
+              🔥
+            </div>
+
+            <div>
+              <h2>
+                {loading ? "..." : dayStreak}
+              </h2>
+
+              <p>Day Streak</p>
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* ================= CONTENT ================= */}
+
+        <div className="dashboard-content">
+
+          {/* Recommended Tests */}
+
+          <section className="recommended-card">
+
+            <div className="section-header">
 
               <h2>Recommended Tests</h2>
 
-              {/* UPSC */}
-              <div
-                className="test-item"
-                onClick={() => setPage("mocktest")}
+              <button
+                onClick={() => navigate("mocktest")}
+                className="view-all-btn"
               >
-                <span>
-                  UPSC GS Prelims Mini Mock
-                </span>
-
-                <ArrowForwardIcon
-                  style={{ color: "#2563EB" }}
-                />
-              </div>
-
-              {/* Reasoning */}
-              <div
-                className="test-item"
-                onClick={() => setPage("mocktest")}
-              >
-                <span>
-                  Reasoning Sprint
-                </span>
-
-                <ArrowForwardIcon
-                  style={{ color: "#2563EB" }}
-                />
-              </div>
-
-              {/* SSC */}
-              <div
-                className="test-item"
-                onClick={() => setPage("mocktest")}
-              >
-                <span>
-                  SSC CGL Full Mock 1
-                </span>
-
-                <ArrowForwardIcon
-                  style={{ color: "#2563EB" }}
-                />
-              </div>
+                View all →
+              </button>
 
             </div>
-          </>
-        )}
 
-        {/* =========================
-            MOCK TEST PAGE
-        ========================= */}
-        {page === "mocktest" && (
-          <MockTest
-            user={user}
-            navigate={setPage}
-          />
-        )}
+            <div className="recommended-list">
 
-        {/* =========================
-            QUIZ PAGE
-        ========================= */}
-        {page === "quiz" && (
-          <Quiz
-            user={user}
-            navigate={setPage}
-          />
-        )}
+              {tests.map((test, index) => (
 
-        {/* =========================
-            ANALYTICS PAGE
-        ========================= */}
-        {page === "analytics" && (
-          <Analytics />
-        )}
+                <button
+                  key={index}
+                  className="recommended-test"
+                  onClick={() => navigate("mocktest")}
+                >
 
-        {/* =========================
-            AI TUTOR PAGE
-        ========================= */}
-        {page === "aitutor" && (
-          <AITutor />
-        )}
+                  <div>
 
-      </div>
+                    <h3>{test.title}</h3>
+
+                    <p>
+                      {test.exam} • {test.questions} Q •{" "}
+                      {test.duration}
+                    </p>
+
+                  </div>
+
+                  <span className="arrow">
+                    →
+                  </span>
+
+                </button>
+
+              ))}
+
+            </div>
+
+          </section>
+
+          {/* Recent Results */}
+
+          <section className="recent-card">
+
+            <div className="section-header">
+
+              <h2>Recent Results</h2>
+
+              <button
+                onClick={() => navigate("analytics")}
+                className="view-all-btn"
+              >
+                View all →
+              </button>
+
+            </div>
+
+            {loading ? (
+
+              <div className="empty-result">
+                Loading results...
+              </div>
+
+            ) : recentResults.length === 0 ? (
+
+              <div className="empty-result">
+                <h3>No test results yet</h3>
+                <p>
+                  Complete a mock test to see your results here.
+                </p>
+
+                <button
+                  onClick={() => navigate("mocktest")}
+                >
+                  Start a Test
+                </button>
+              </div>
+
+            ) : (
+
+              <div className="results-list">
+
+                {recentResults.map((attempt, index) => (
+
+                  <div
+                    className="result-item"
+                    key={attempt._id || index}
+                  >
+
+                    <div>
+
+                      <h3>
+                        Score {attempt.score || 0}/
+                        {attempt.totalQuestions || 0}
+                      </h3>
+
+                      <p>
+                        {formatDate(
+                          attempt.attemptedAt ||
+                          attempt.createdAt
+                        )}
+                      </p>
+
+                    </div>
+
+                    <strong>
+                      {attempt.percentage || 0}% acc
+                    </strong>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            )}
+
+          </section>
+
+        </div>
+
+      </main>
+
     </div>
   );
 }

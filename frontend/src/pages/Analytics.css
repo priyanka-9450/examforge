@@ -1,0 +1,407 @@
+.analytics-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 35px 45px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #171717;
+}
+
+/* ================= HEADER ================= */
+
+.analytics-header {
+  margin-bottom: 28px;
+}
+
+.analytics-header h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.analytics-header p {
+  margin-top: 8px;
+  color: #666;
+  font-size: 15px;
+}
+
+/* ================= STATS ================= */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  padding: 24px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.stat-card h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.stat-card p {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+/* ================= CHART GRID ================= */
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-bottom: 25px;
+}
+
+.chart-card {
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  padding: 22px;
+  min-height: 330px;
+  background: #ffffff;
+}
+
+.chart-card h3 {
+  margin: 0 0 25px;
+  font-size: 16px;
+}
+
+/* ================= LINE CHART ================= */
+
+.line-chart {
+  height: 245px;
+  display: flex;
+}
+
+.line-y-axis {
+  width: 38px;
+  height: 185px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #777;
+  font-size: 12px;
+}
+
+.line-main {
+  position: relative;
+  flex: 1;
+  height: 185px;
+  border-left: 1px solid #888;
+  border-bottom: 1px solid #888;
+}
+
+/* horizontal grid */
+
+.horizontal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #eeeeee;
+}
+
+.line100 {
+  top: 0;
+}
+
+.line75 {
+  top: 25%;
+}
+
+.line50 {
+  top: 50%;
+}
+
+.line25 {
+  top: 75%;
+}
+
+.line0 {
+  bottom: 0;
+}
+
+/* SVG */
+
+.trend-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 1;
+}
+
+/* points */
+
+.trend-points {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.trend-point-wrapper {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.trend-point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2474e8;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #2474e8;
+}
+
+.trend-value {
+  position: absolute;
+  bottom: 14px;
+  font-size: 10px;
+  color: #2474e8;
+  white-space: nowrap;
+}
+
+.trend-label {
+  position: absolute;
+  top: 18px;
+  font-size: 10px;
+  color: #666;
+  white-space: nowrap;
+}
+
+/* ================= BAR CHART ================= */
+
+.bar-chart {
+  height: 245px;
+  display: flex;
+}
+
+.bar-y-axis {
+  width: 38px;
+  height: 185px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #777;
+  font-size: 12px;
+}
+
+.bar-main {
+  position: relative;
+  flex: 1;
+  height: 185px;
+  border-left: 1px solid #888;
+  border-bottom: 1px solid #888;
+}
+
+.bar-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #eeeeee;
+}
+
+.bars {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 15px;
+}
+
+.bar-item {
+  height: 100%;
+  flex: 1;
+  max-width: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  position: relative;
+}
+
+.bar {
+  width: 45px;
+  min-height: 3px;
+  background: #2474e8;
+  border-radius: 5px 5px 0 0;
+  position: relative;
+  transition: height 0.4s ease;
+}
+
+.bar span {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #2474e8;
+  white-space: nowrap;
+}
+
+.bar-item p {
+  position: absolute;
+  bottom: -42px;
+  margin: 0;
+  font-size: 10px;
+  color: #555;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ================= BOTTOM ================= */
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.info-card {
+  border: 1px solid #eeeeee;
+  border-radius: 14px;
+  padding: 22px;
+  background: #ffffff;
+}
+
+.info-card h3 {
+  margin: 0 0 25px;
+  font-size: 17px;
+}
+
+/* ================= STRENGTHS ================= */
+
+.strength-icon {
+  color: #3b8f5a;
+  margin-right: 8px;
+}
+
+.strength-item {
+  margin-bottom: 20px;
+}
+
+.strength-header {
+  display: flex;
+  justify-content: space-between;
+  color: #555;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: #eeeeee;
+  border-radius: 10px;
+}
+
+.progress-value {
+  height: 100%;
+  background: #2474e8;
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+/* ================= FOCUS ================= */
+
+.focus-icon {
+  color: #d66a5a;
+  margin-right: 8px;
+}
+
+.focus-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 5px;
+  border-bottom: 1px solid #eeeeee;
+  color: #555;
+  font-size: 14px;
+}
+
+.focus-item strong {
+  margin-left: auto;
+  color: #777;
+  font-weight: 500;
+}
+
+.target-icon {
+  font-size: 18px;
+  color: #777;
+}
+
+.empty-text {
+  color: #777;
+  font-size: 14px;
+}
+
+.no-data {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #888;
+  font-size: 14px;
+}
+
+.analytics-loading {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #666;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1000px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .charts-grid,
+  .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .analytics-page {
+    padding: 20px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card {
+    padding: 16px;
+  }
+
+  .trend-label {
+    font-size: 8px;
+  }
+
+  .bar {
+    width: 30px;
+  }
+}
